@@ -51,12 +51,10 @@ export default function CreateCapsule() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrors([]);
-
     if (!form.message_text.trim()) return setErrors(["Your message is empty."]);
     if (!form.recipient_email)
       return setErrors(["Recipient email is required."]);
     if (!form.delivery_date) return setErrors(["Please pick a delivery date."]);
-
     const fiveMinutes = 5 * 60 * 1000;
     if (new Date(form.delivery_date).getTime() <= Date.now() + fiveMinutes) {
       return setErrors(["Delivery date must be at least 5 minutes from now."]);
@@ -70,6 +68,19 @@ export default function CreateCapsule() {
       });
 
       if (result.success) {
+        const saved = JSON.parse(localStorage.getItem("capsules") || "[]");
+        const newCapsule = {
+          id: result.data?.capsule_id || `local_${Date.now()}`,
+          message_type: form.message_type,
+          message_text: form.message_text,
+          recipient_email: form.recipient_email,
+          delivery_date: new Date(form.delivery_date).toISOString(),
+          self_destruct: form.self_destruct,
+          created_at: new Date().toISOString(),
+        };
+        saved.push(newCapsule);
+        localStorage.setItem("capsules", JSON.stringify(saved));
+
         navigate("/success", {
           state: {
             delivery_date: form.delivery_date,
@@ -93,20 +104,62 @@ export default function CreateCapsule() {
   const selectedType = MESSAGE_TYPES.find((t) => t.value === form.message_type);
   const charsLeft = CHAR_LIMIT - form.message_text.length;
 
+  const inputStyle = {
+    background: "#0a0a0a",
+    border: "1px solid rgba(201,168,76,0.1)",
+    borderRadius: "2px",
+    color: "#ede8e0",
+    fontFamily: "var(--font-mono)",
+    fontSize: "0.9rem",
+    padding: "14px 20px",
+    width: "100%",
+    outline: "none",
+    transition: "border-color 0.2s",
+    boxSizing: "border-box",
+  };
+
+  const labelStyle = {
+    display: "block",
+    fontSize: "0.7rem",
+    letterSpacing: "0.2em",
+    textTransform: "uppercase",
+    color: "#4a4542",
+    fontFamily: "var(--font-mono)",
+    marginBottom: "12px",
+  };
+
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center px-4 py-16"
       style={{
+        minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "64px 16px",
         background:
           "radial-gradient(ellipse at 50% 0%, #100e06 0%, #080808 55%)",
       }}
     >
-      <div className="w-full max-w-2xl">
+      <div style={{ width: "100%", maxWidth: "640px" }}>
         {/* Back */}
         <button
           onClick={() => navigate("/")}
-          className="mb-10 text-xs tracking-widest uppercase flex items-center gap-2 transition-colors"
-          style={{ color: "#4a4542", fontFamily: "var(--font-mono)" }}
+          style={{
+            marginBottom: "48px",
+            fontSize: "0.7rem",
+            letterSpacing: "0.2em",
+            textTransform: "uppercase",
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            color: "#4a4542",
+            fontFamily: "var(--font-mono)",
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+            transition: "color 0.2s",
+          }}
           onMouseEnter={(e) => (e.currentTarget.style.color = "#c9a84c")}
           onMouseLeave={(e) => (e.currentTarget.style.color = "#4a4542")}
         >
@@ -114,62 +167,80 @@ export default function CreateCapsule() {
         </button>
 
         {/* Title */}
-        <div className="mb-10">
+        <div style={{ marginBottom: "48px" }}>
           <p
-            className="text-xs tracking-[0.4em] uppercase mb-3"
-            style={{ color: "#c9a84c", fontFamily: "var(--font-mono)" }}
+            style={{
+              fontSize: "0.7rem",
+              letterSpacing: "0.4em",
+              textTransform: "uppercase",
+              color: "#c9a84c",
+              fontFamily: "var(--font-mono)",
+              marginBottom: "16px",
+            }}
           >
             ◈ seal a message
           </p>
           <h2
-            className="text-5xl font-light italic"
-            style={{ fontFamily: "var(--font-serif)", color: "#ede8e0" }}
+            style={{
+              fontFamily: "var(--font-serif)",
+              color: "#ede8e0",
+              fontSize: "clamp(2rem, 5vw, 3rem)",
+              fontWeight: 300,
+              fontStyle: "italic",
+            }}
           >
             {selectedType?.hint}
           </h2>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-8">
-          {/* Message Type Selector */}
-          <div>
-            <label
-              className="block text-xs tracking-widest uppercase mb-4"
-              style={{ color: "#4a4542", fontFamily: "var(--font-mono)" }}
+        <form onSubmit={handleSubmit}>
+          {/* Message Type */}
+          <div style={{ marginBottom: "40px" }}>
+            <label style={labelStyle}>Who receives this</label>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: "12px",
+              }}
             >
-              Who receives this
-            </label>
-            <div className="grid grid-cols-3 gap-3">
               {MESSAGE_TYPES.map((type) => (
                 <button
                   key={type.value}
                   type="button"
                   onClick={() => set("message_type", type.value)}
-                  className="p-4 text-left transition-all duration-200"
                   style={{
+                    padding: "20px 16px",
+                    textAlign: "left",
+                    cursor: "pointer",
                     background:
                       form.message_type === type.value ? "#131308" : "#0f0f0f",
                     border: `1px solid ${form.message_type === type.value ? "#c9a84c" : "rgba(201,168,76,0.08)"}`,
                     borderRadius: "2px",
-                    color:
-                      form.message_type === type.value ? "#c9a84c" : "#4a4542",
+                    transition: "all 0.2s",
                   }}
                 >
                   <div
                     style={{
                       fontFamily: "var(--font-mono)",
                       fontSize: "1.25rem",
+                      color:
+                        form.message_type === type.value
+                          ? "#c9a84c"
+                          : "#4a4542",
                     }}
                   >
                     {type.icon}
                   </div>
                   <div
-                    className="text-sm mt-2"
                     style={{
                       fontFamily: "var(--font-serif)",
+                      fontSize: "0.9rem",
                       color:
                         form.message_type === type.value
                           ? "#ede8e0"
                           : "#4a4542",
+                      marginTop: "12px",
                     }}
                   >
                     {type.label}
@@ -180,14 +251,9 @@ export default function CreateCapsule() {
           </div>
 
           {/* Message Text */}
-          <div>
-            <label
-              className="block text-xs tracking-widest uppercase mb-3"
-              style={{ color: "#4a4542", fontFamily: "var(--font-mono)" }}
-            >
-              Your Message
-            </label>
-            <div className="relative">
+          <div style={{ marginBottom: "40px" }}>
+            <label style={labelStyle}>Your Message</label>
+            <div style={{ position: "relative" }}>
               <textarea
                 value={form.message_text}
                 onChange={(e) =>
@@ -195,17 +261,13 @@ export default function CreateCapsule() {
                 }
                 rows={9}
                 placeholder="Write everything you wish you could say..."
-                className="w-full resize-none outline-none placeholder-shown:italic"
                 style={{
-                  background: "#0a0a0a",
-                  border: "1px solid rgba(201,168,76,0.1)",
-                  borderRadius: "2px",
-                  color: "#ede8e0",
+                  ...inputStyle,
                   fontFamily: "var(--font-serif)",
                   fontSize: "1.05rem",
                   lineHeight: "1.8",
-                  padding: "1.25rem",
-                  transition: "border-color 0.2s",
+                  padding: "20px",
+                  resize: "none",
                 }}
                 onFocus={(e) =>
                   (e.target.style.borderColor = "rgba(201,168,76,0.35)")
@@ -215,8 +277,11 @@ export default function CreateCapsule() {
                 }
               />
               <span
-                className="absolute bottom-3 right-4 text-xs"
                 style={{
+                  position: "absolute",
+                  bottom: "16px",
+                  right: "20px",
+                  fontSize: "0.7rem",
                   fontFamily: "var(--font-mono)",
                   color: charsLeft < 100 ? "#c0392b" : "#3a3530",
                 }}
@@ -227,29 +292,14 @@ export default function CreateCapsule() {
           </div>
 
           {/* Email */}
-          <div>
-            <label
-              className="block text-xs tracking-widest uppercase mb-3"
-              style={{ color: "#4a4542", fontFamily: "var(--font-mono)" }}
-            >
-              Recipient Email
-            </label>
+          <div style={{ marginBottom: "40px" }}>
+            <label style={labelStyle}>Recipient Email</label>
             <input
               type="email"
               value={form.recipient_email}
               onChange={(e) => set("recipient_email", e.target.value)}
               placeholder="who receives this message"
-              className="w-full outline-none"
-              style={{
-                background: "#0a0a0a",
-                border: "1px solid rgba(201,168,76,0.1)",
-                borderRadius: "2px",
-                color: "#ede8e0",
-                fontFamily: "var(--font-mono)",
-                fontSize: "0.9rem",
-                padding: "0.875rem 1.25rem",
-                transition: "border-color 0.2s",
-              }}
+              style={inputStyle}
               onFocus={(e) =>
                 (e.target.style.borderColor = "rgba(201,168,76,0.35)")
               }
@@ -260,30 +310,14 @@ export default function CreateCapsule() {
           </div>
 
           {/* Delivery Date */}
-          <div>
-            <label
-              className="block text-xs tracking-widest uppercase mb-3"
-              style={{ color: "#4a4542", fontFamily: "var(--font-mono)" }}
-            >
-              Delivery Date
-            </label>
+          <div style={{ marginBottom: "40px" }}>
+            <label style={labelStyle}>Delivery Date</label>
             <input
               type="datetime-local"
               value={form.delivery_date}
               min={getMinDate()}
               onChange={(e) => set("delivery_date", e.target.value)}
-              className="w-full outline-none"
-              style={{
-                background: "#0a0a0a",
-                border: "1px solid rgba(201,168,76,0.1)",
-                borderRadius: "2px",
-                color: "#ede8e0",
-                fontFamily: "var(--font-mono)",
-                fontSize: "0.9rem",
-                padding: "0.875rem 1.25rem",
-                colorScheme: "dark",
-                transition: "border-color 0.2s",
-              }}
+              style={{ ...inputStyle, colorScheme: "dark" }}
               onFocus={(e) =>
                 (e.target.style.borderColor = "rgba(201,168,76,0.35)")
               }
@@ -295,8 +329,13 @@ export default function CreateCapsule() {
 
           {/* Self Destruct */}
           <div
-            className="flex items-start gap-4 p-5 cursor-pointer group"
             style={{
+              display: "flex",
+              alignItems: "flex-start",
+              gap: "20px",
+              padding: "24px",
+              marginBottom: "40px",
+              cursor: "pointer",
               background: form.self_destruct ? "#130a0a" : "#0f0f0f",
               border: `1px solid ${form.self_destruct ? "rgba(192,57,43,0.4)" : "rgba(201,168,76,0.08)"}`,
               borderRadius: "2px",
@@ -305,8 +344,14 @@ export default function CreateCapsule() {
             onClick={() => set("self_destruct", !form.self_destruct)}
           >
             <div
-              className="mt-0.5 w-4 h-4 flex-shrink-0 flex items-center justify-center"
               style={{
+                marginTop: "2px",
+                width: "16px",
+                height: "16px",
+                flexShrink: 0,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
                 border: `1px solid ${form.self_destruct ? "#c0392b" : "#3a3530"}`,
                 borderRadius: "2px",
                 background: form.self_destruct ? "#c0392b" : "transparent",
@@ -323,18 +368,23 @@ export default function CreateCapsule() {
             </div>
             <div>
               <p
-                className="text-sm"
                 style={{
                   fontFamily: "var(--font-mono)",
-                  color: form.self_destruct ? "#c0392b" : "#4a4542",
+                  fontSize: "0.8rem",
                   letterSpacing: "0.05em",
+                  color: form.self_destruct ? "#c0392b" : "#4a4542",
+                  marginBottom: "8px",
                 }}
               >
                 Self-Destruct After Delivery
               </p>
               <p
-                className="text-sm mt-1 leading-relaxed"
-                style={{ fontFamily: "var(--font-serif)", color: "#3a3530" }}
+                style={{
+                  fontFamily: "var(--font-serif)",
+                  fontSize: "0.9rem",
+                  color: "#3a3530",
+                  lineHeight: 1.6,
+                }}
               >
                 Once sent, this message will be permanently deleted. No record
                 will remain.
@@ -345,8 +395,9 @@ export default function CreateCapsule() {
           {/* Errors */}
           {errors.length > 0 && (
             <div
-              className="p-4"
               style={{
+                padding: "20px",
+                marginBottom: "40px",
                 background: "rgba(192,57,43,0.08)",
                 border: "1px solid rgba(192,57,43,0.3)",
                 borderRadius: "2px",
@@ -355,8 +406,11 @@ export default function CreateCapsule() {
               {errors.map((err, i) => (
                 <p
                   key={i}
-                  className="text-sm"
-                  style={{ color: "#c0392b", fontFamily: "var(--font-mono)" }}
+                  style={{
+                    fontSize: "0.85rem",
+                    color: "#c0392b",
+                    fontFamily: "var(--font-mono)",
+                  }}
                 >
                   {err}
                 </p>
@@ -368,14 +422,21 @@ export default function CreateCapsule() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 text-sm tracking-[0.3em] uppercase transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed"
             style={{
+              width: "100%",
+              padding: "20px",
+              fontSize: "0.8rem",
+              letterSpacing: "0.3em",
+              textTransform: "uppercase",
               background: loading ? "#8a6f30" : "#c9a84c",
               color: "#080808",
               fontFamily: "var(--font-mono)",
               border: "none",
               borderRadius: "2px",
               cursor: loading ? "not-allowed" : "pointer",
+              transition: "all 0.3s",
+              marginBottom: "24px",
+              opacity: loading ? 0.6 : 1,
             }}
             onMouseEnter={(e) => {
               if (!loading) e.currentTarget.style.background = "#e8c46a";
@@ -388,8 +449,14 @@ export default function CreateCapsule() {
           </button>
 
           <p
-            className="text-center text-xs tracking-widest"
-            style={{ color: "#2a2520", fontFamily: "var(--font-mono)" }}
+            style={{
+              textAlign: "center",
+              fontSize: "0.65rem",
+              letterSpacing: "0.2em",
+              color: "#2a2520",
+              fontFamily: "var(--font-mono)",
+              paddingBottom: "16px",
+            }}
           >
             Encrypted with AES-256 · Stored securely · Delivered on your date
           </p>

@@ -39,37 +39,66 @@ export default function LandingPage() {
   return (
     <div
       ref={containerRef}
-      className="min-h-screen flex flex-col items-center justify-center px-6 py-20 relative overflow-hidden"
       style={{
+        minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "80px 24px",
+        position: "relative",
+        overflow: "hidden",
         background:
           "radial-gradient(ellipse at 50% 0%, #1a1408 0%, #080808 60%)",
       }}
     >
       {/* Decorative top line */}
       <div
-        className="absolute top-0 left-0 right-0 h-px"
         style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: "1px",
           background:
             "linear-gradient(90deg, transparent, #c9a84c44, transparent)",
         }}
       />
 
-      {/* Floating orb background */}
+      {/* Floating orb */}
       <div
-        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full blur-3xl pointer-events-none"
         style={{
+          position: "absolute",
+          top: "25%",
+          left: "50%",
+          transform: "translate(-50%, -50%)",
+          width: "384px",
+          height: "384px",
+          borderRadius: "50%",
+          filter: "blur(64px)",
+          pointerEvents: "none",
           background:
             "radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%)",
         }}
       />
 
       {/* Header */}
-      <div className="text-center mb-20 relative z-10">
+      <div
+        style={{
+          textAlign: "center",
+          marginBottom: "80px",
+          position: "relative",
+          zIndex: 10,
+        }}
+      >
         <p
-          className="text-xs tracking-[0.4em] uppercase mb-6"
           style={{
             color: "#c9a84c",
             fontFamily: "var(--font-mono)",
+            fontSize: "0.75rem",
+            letterSpacing: "0.4em",
+            textTransform: "uppercase",
+            marginBottom: "24px",
             animation: "var(--animate-flicker)",
           }}
         >
@@ -77,10 +106,14 @@ export default function LandingPage() {
         </p>
 
         <h1
-          className="text-7xl md:text-9xl font-light italic leading-none mb-6"
           style={{
             fontFamily: "var(--font-serif)",
             color: "#ede8e0",
+            fontSize: "clamp(4rem, 10vw, 7rem)",
+            fontWeight: 300,
+            fontStyle: "italic",
+            lineHeight: 1,
+            marginBottom: "32px",
             textShadow: "0 0 80px rgba(201,168,76,0.15)",
           }}
         >
@@ -88,16 +121,25 @@ export default function LandingPage() {
         </h1>
 
         <div
-          className="w-24 h-px mx-auto mb-6"
           style={{
+            width: "96px",
+            height: "1px",
+            margin: "0 auto 32px auto",
             background:
               "linear-gradient(90deg, transparent, #c9a84c, transparent)",
           }}
         />
 
         <p
-          className="text-lg md:text-xl font-light max-w-lg mx-auto leading-relaxed"
-          style={{ color: "#7a7570", fontFamily: "var(--font-serif)" }}
+          style={{
+            color: "#7a7570",
+            fontFamily: "var(--font-serif)",
+            fontSize: "1.125rem",
+            fontWeight: 300,
+            maxWidth: "480px",
+            margin: "0 auto",
+            lineHeight: 1.75,
+          }}
         >
           Write a message sealed in time. It will find its way to the right
           person on the right day — and then it will vanish.
@@ -105,12 +147,25 @@ export default function LandingPage() {
       </div>
 
       {/* Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-4xl mb-20 relative z-10">
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(3, 1fr)",
+          gap: "20px",
+          width: "100%",
+          maxWidth: "900px",
+          marginBottom: "80px",
+          position: "relative",
+          zIndex: 10,
+        }}
+      >
         {CARDS.map((card, i) => (
           <div
             key={card.type}
-            className="group relative p-8 cursor-pointer"
             style={{
+              position: "relative",
+              padding: "36px 32px",
+              cursor: "pointer",
               background: "#0f0f0f",
               border: "1px solid rgba(201,168,76,0.08)",
               borderRadius: "2px",
@@ -123,17 +178,25 @@ export default function LandingPage() {
             onMouseEnter={(e) => {
               e.currentTarget.style.borderColor = "rgba(201,168,76,0.3)";
               e.currentTarget.style.background = "#131308";
+              const arrow = e.currentTarget.querySelector("[data-arrow]");
+              if (arrow) arrow.style.opacity = "1";
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.borderColor = "rgba(201,168,76,0.08)";
               e.currentTarget.style.background = "#0f0f0f";
+              const arrow = e.currentTarget.querySelector("[data-arrow]");
+              if (arrow) arrow.style.opacity = "0";
             }}
             onClick={() => navigate("/create", { state: { type: card.type } })}
           >
             {/* Corner accent */}
             <div
-              className="absolute top-0 left-0 w-4 h-4"
               style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "16px",
+                height: "16px",
                 borderTop: "1px solid #c9a84c",
                 borderLeft: "1px solid #c9a84c",
                 opacity: 0.4,
@@ -141,42 +204,53 @@ export default function LandingPage() {
             />
 
             <div
-              className="text-3xl mb-4"
-              style={{ color: "#c9a84c", fontFamily: "var(--font-mono)" }}
+              style={{
+                color: "#c9a84c",
+                fontFamily: "var(--font-mono)",
+                fontSize: "1.5rem",
+                marginBottom: "20px",
+              }}
             >
               {card.icon}
             </div>
 
             <h3
-              className="text-xl font-light mb-3"
-              style={{ fontFamily: "var(--font-serif)", color: "#ede8e0" }}
+              style={{
+                fontFamily: "var(--font-serif)",
+                color: "#ede8e0",
+                fontSize: "1.25rem",
+                fontWeight: 300,
+                marginBottom: "14px",
+              }}
             >
               {card.label}
             </h3>
 
             <p
-              className="text-sm leading-relaxed"
-              style={{ color: "#4a4542", fontFamily: "var(--font-serif)" }}
+              style={{
+                color: "#4a4542",
+                fontFamily: "var(--font-serif)",
+                fontSize: "0.9rem",
+                lineHeight: 1.7,
+                marginBottom: "28px",
+              }}
             >
               {card.desc}
             </p>
 
             <div
-              className="mt-6 text-xs tracking-widest uppercase flex items-center gap-2"
+              data-arrow="true"
               style={{
                 color: "#c9a84c",
                 fontFamily: "var(--font-mono)",
+                fontSize: "0.7rem",
+                letterSpacing: "0.2em",
+                textTransform: "uppercase",
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
                 opacity: 0,
-              }}
-              ref={(el) => {
-                if (!el) return;
-                const parent = el.closest(".group");
-                parent.addEventListener("mouseenter", () => {
-                  el.style.opacity = "1";
-                });
-                parent.addEventListener("mouseleave", () => {
-                  el.style.opacity = "0";
-                });
+                transition: "opacity 0.2s ease",
               }}
             >
               Seal this message <span>→</span>
@@ -186,18 +260,23 @@ export default function LandingPage() {
       </div>
 
       {/* CTA */}
-      <div className="relative z-10 text-center">
+      <div style={{ position: "relative", zIndex: 10, textAlign: "center" }}>
         <button
           onClick={() => navigate("/create")}
-          className="relative px-12 py-4 text-sm tracking-[0.25em] uppercase cursor-pointer"
           style={{
             fontFamily: "var(--font-mono)",
             color: "#080808",
             background: "#c9a84c",
             border: "none",
+            padding: "18px 56px",
+            fontSize: "0.8rem",
             letterSpacing: "0.25em",
+            textTransform: "uppercase",
+            cursor: "pointer",
             transition: "all 0.3s ease",
             animation: "var(--animate-pulse-gold)",
+            display: "block",
+            margin: "0 auto",
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.background = "#e8c46a";
@@ -212,17 +291,49 @@ export default function LandingPage() {
         </button>
 
         <p
-          className="mt-6 text-xs tracking-widest"
-          style={{ color: "#3a3530", fontFamily: "var(--font-mono)" }}
+          style={{
+            marginTop: "20px",
+            fontSize: "0.7rem",
+            letterSpacing: "0.2em",
+            textTransform: "uppercase",
+            color: "#3a3530",
+            fontFamily: "var(--font-mono)",
+          }}
         >
           AES-256 encrypted · Delivered on your chosen date
         </p>
+
+        <button
+          onClick={() => navigate("/messages")}
+          style={{
+            marginTop: "20px",
+            fontSize: "0.7rem",
+            letterSpacing: "0.2em",
+            textTransform: "uppercase",
+            color: "#3a3530",
+            fontFamily: "var(--font-mono)",
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+            transition: "color 0.2s ease",
+            display: "block",
+            margin: "20px auto 0 auto",
+          }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = "#c9a84c")}
+          onMouseLeave={(e) => (e.currentTarget.style.color = "#3a3530")}
+        >
+          ◈ View Sealed Messages →
+        </button>
       </div>
 
       {/* Bottom line */}
       <div
-        className="absolute bottom-0 left-0 right-0 h-px"
         style={{
+          position: "absolute",
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: "1px",
           background:
             "linear-gradient(90deg, transparent, #c9a84c22, transparent)",
         }}

@@ -19,7 +19,6 @@ export default function SuccessPage() {
       navigate("/");
       return;
     }
-    // Animate the seal line
     const el = lineRef.current;
     if (!el) return;
     setTimeout(() => {
@@ -37,24 +36,48 @@ export default function SuccessPage() {
       })
     : "—";
 
+  const rowStyle = {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+  };
+  const dividerStyle = { height: "1px", background: "rgba(201,168,76,0.06)" };
+  const keyStyle = {
+    fontSize: "0.65rem",
+    letterSpacing: "0.2em",
+    textTransform: "uppercase",
+    color: "#3a3530",
+    fontFamily: "var(--font-mono)",
+  };
+
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center px-6 py-20"
       style={{
+        minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "80px 24px",
         background:
           "radial-gradient(ellipse at 50% 30%, #0a1008 0%, #080808 60%)",
       }}
     >
       <div
-        className="w-full max-w-lg text-center"
-        style={{ animation: "var(--animate-fade-up)" }}
+        style={{
+          width: "100%",
+          maxWidth: "480px",
+          textAlign: "center",
+          animation: "var(--animate-fade-up)",
+        }}
       >
-        {/* Seal icon */}
+        {/* Icon */}
         <div
-          className="text-6xl mb-8 mx-auto"
           style={{
+            fontSize: "3.5rem",
             color: "#c9a84c",
             fontFamily: "var(--font-mono)",
+            marginBottom: "40px",
             animation: "var(--animate-flicker)",
           }}
         >
@@ -62,122 +85,114 @@ export default function SuccessPage() {
         </div>
 
         <p
-          className="text-xs tracking-[0.4em] uppercase mb-4"
-          style={{ color: "#c9a84c", fontFamily: "var(--font-mono)" }}
+          style={{
+            fontSize: "0.65rem",
+            letterSpacing: "0.4em",
+            textTransform: "uppercase",
+            color: "#c9a84c",
+            fontFamily: "var(--font-mono)",
+            marginBottom: "20px",
+          }}
         >
           sealed & encrypted
         </p>
 
         <h1
-          className="text-5xl md:text-6xl font-light italic mb-4 leading-tight"
-          style={{ fontFamily: "var(--font-serif)", color: "#ede8e0" }}
+          style={{
+            fontFamily: "var(--font-serif)",
+            color: "#ede8e0",
+            fontSize: "clamp(2rem, 5vw, 3.5rem)",
+            fontWeight: 300,
+            fontStyle: "italic",
+            lineHeight: 1.2,
+            marginBottom: "24px",
+          }}
         >
           Your capsule is sealed.
         </h1>
 
         {/* Animated line */}
         <div
-          className="h-px mx-auto mb-10"
-          style={{ background: "rgba(201,168,76,0.2)", maxWidth: "300px" }}
+          style={{
+            height: "1px",
+            maxWidth: "300px",
+            margin: "0 auto 48px auto",
+            background: "rgba(201,168,76,0.2)",
+          }}
         >
           <div
             ref={lineRef}
-            className="h-full"
             style={{
               width: "0%",
+              height: "100%",
               background: "#c9a84c",
               transition: "width 1.2s ease",
             }}
           />
         </div>
 
-        {/* Details card */}
+        {/* Details */}
         <div
-          className="p-8 mb-10 text-left space-y-5"
           style={{
+            padding: "32px",
+            marginBottom: "48px",
+            textAlign: "left",
             background: "#0f0f0f",
             border: "1px solid rgba(201,168,76,0.1)",
             borderRadius: "2px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "20px",
           }}
         >
-          <div className="flex justify-between items-start">
+          <div style={rowStyle}>
+            <span style={keyStyle}>Type</span>
             <span
-              className="text-xs tracking-widest uppercase"
-              style={{ color: "#3a3530", fontFamily: "var(--font-mono)" }}
-            >
-              Type
-            </span>
-            <span
-              className="text-sm"
-              style={{ color: "#c9a84c", fontFamily: "var(--font-mono)" }}
+              style={{
+                fontSize: "0.85rem",
+                color: "#c9a84c",
+                fontFamily: "var(--font-mono)",
+              }}
             >
               {TYPE_LABELS[message_type] || "—"}
             </span>
           </div>
-
-          <div
-            className="h-px"
-            style={{ background: "rgba(201,168,76,0.06)" }}
-          />
-
-          <div className="flex justify-between items-start">
+          <div style={dividerStyle} />
+          <div style={rowStyle}>
+            <span style={keyStyle}>Delivers</span>
             <span
-              className="text-xs tracking-widest uppercase"
-              style={{ color: "#3a3530", fontFamily: "var(--font-mono)" }}
-            >
-              Delivers
-            </span>
-            <span
-              className="text-sm text-right"
               style={{
+                fontSize: "0.85rem",
                 color: "#ede8e0",
                 fontFamily: "var(--font-mono)",
                 maxWidth: "55%",
+                textAlign: "right",
               }}
             >
               {formattedDate}
             </span>
           </div>
-
-          <div
-            className="h-px"
-            style={{ background: "rgba(201,168,76,0.06)" }}
-          />
-
-          <div className="flex justify-between items-start">
+          <div style={dividerStyle} />
+          <div style={rowStyle}>
+            <span style={keyStyle}>After Delivery</span>
             <span
-              className="text-xs tracking-widest uppercase"
-              style={{ color: "#3a3530", fontFamily: "var(--font-mono)" }}
-            >
-              After Delivery
-            </span>
-            <span
-              className="text-sm"
               style={{
-                color: self_destruct ? "#c0392b" : "#4a7c4e",
+                fontSize: "0.85rem",
                 fontFamily: "var(--font-mono)",
+                color: self_destruct ? "#c0392b" : "#4a7c4e",
               }}
             >
               {self_destruct ? "Self-Destructs" : "Preserved"}
             </span>
           </div>
-
           {capsule_id && !capsule_id.includes("Encrypt") && (
             <>
-              <div
-                className="h-px"
-                style={{ background: "rgba(201,168,76,0.06)" }}
-              />
-              <div className="flex justify-between items-start">
+              <div style={dividerStyle} />
+              <div style={rowStyle}>
+                <span style={keyStyle}>Capsule ID</span>
                 <span
-                  className="text-xs tracking-widest uppercase"
-                  style={{ color: "#3a3530", fontFamily: "var(--font-mono)" }}
-                >
-                  Capsule ID
-                </span>
-                <span
-                  className="text-xs"
                   style={{
+                    fontSize: "0.7rem",
                     color: "#3a3530",
                     fontFamily: "var(--font-mono)",
                     maxWidth: "55%",
@@ -193,52 +208,103 @@ export default function SuccessPage() {
         </div>
 
         <p
-          className="text-base font-light italic mb-10 leading-relaxed"
-          style={{ color: "#4a4542", fontFamily: "var(--font-serif)" }}
+          style={{
+            fontSize: "1rem",
+            fontWeight: 300,
+            fontStyle: "italic",
+            lineHeight: 1.7,
+            color: "#4a4542",
+            fontFamily: "var(--font-serif)",
+            marginBottom: "48px",
+          }}
         >
           Somewhere in the future, this message is waiting.
           {self_destruct && " After it arrives, it will cease to exist."}
         </p>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <button
-            onClick={() => navigate("/create")}
-            className="px-8 py-3 text-xs tracking-widest uppercase transition-all duration-200"
-            style={{
-              background: "#c9a84c",
-              color: "#080808",
-              fontFamily: "var(--font-mono)",
-              border: "none",
-              borderRadius: "2px",
-              cursor: "pointer",
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = "#e8c46a")}
-            onMouseLeave={(e) => (e.currentTarget.style.background = "#c9a84c")}
-          >
-            Seal Another
-          </button>
+        {/* Buttons */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "12px",
+            alignItems: "center",
+            marginBottom: "32px",
+          }}
+        >
+          <div style={{ display: "flex", gap: "12px", width: "100%" }}>
+            <button
+              onClick={() => navigate("/create")}
+              style={{
+                flex: 1,
+                padding: "14px 20px",
+                fontSize: "0.7rem",
+                letterSpacing: "0.2em",
+                textTransform: "uppercase",
+                background: "#c9a84c",
+                color: "#080808",
+                fontFamily: "var(--font-mono)",
+                border: "none",
+                borderRadius: "2px",
+                cursor: "pointer",
+                transition: "background 0.2s",
+              }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.background = "#e8c46a")
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.background = "#c9a84c")
+              }
+            >
+              Seal Another
+            </button>
+            <button
+              onClick={() => navigate("/")}
+              style={{
+                flex: 1,
+                padding: "14px 20px",
+                fontSize: "0.7rem",
+                letterSpacing: "0.2em",
+                textTransform: "uppercase",
+                background: "transparent",
+                color: "#4a4542",
+                fontFamily: "var(--font-mono)",
+                border: "1px solid rgba(201,168,76,0.12)",
+                borderRadius: "2px",
+                cursor: "pointer",
+                transition: "all 0.2s",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = "rgba(201,168,76,0.3)";
+                e.currentTarget.style.color = "#c9a84c";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = "rgba(201,168,76,0.12)";
+                e.currentTarget.style.color = "#4a4542";
+              }}
+            >
+              Return Home
+            </button>
+          </div>
 
           <button
-            onClick={() => navigate("/")}
-            className="px-8 py-3 text-xs tracking-widest uppercase transition-all duration-200"
+            onClick={() => navigate("/messages")}
             style={{
-              background: "transparent",
-              color: "#4a4542",
+              fontSize: "0.7rem",
+              letterSpacing: "0.2em",
+              textTransform: "uppercase",
+              color: "#3a3530",
               fontFamily: "var(--font-mono)",
-              border: "1px solid rgba(201,168,76,0.12)",
-              borderRadius: "2px",
+              background: "none",
+              border: "none",
               cursor: "pointer",
+              transition: "color 0.2s ease",
+              marginTop: "8px",
             }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = "rgba(201,168,76,0.3)";
-              e.currentTarget.style.color = "#c9a84c";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "rgba(201,168,76,0.12)";
-              e.currentTarget.style.color = "#4a4542";
-            }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "#c9a84c")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "#3a3530")}
           >
-            Return Home
+            ◈ View All Sealed Messages →
           </button>
         </div>
       </div>
